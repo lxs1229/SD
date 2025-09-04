@@ -29,7 +29,7 @@
 
 1. **克隆仓库**
    ```bash
-   git clone https://github.com/你的用户名/Web_stable_diffusion.git
+   git clone https://github.com/lxs1229/SD/tree/master
    cd Web_stable_diffusion
 2. **创建虚拟环境 & 安装依赖**
 
