@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>室内设计自动生成</title>
+  <style>
+    /* 全局基础设置 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #f5f5f5 0%, #eaeaea 100%);
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 容器卡片 */
+    .container {
+      max-width: 700px;
+      margin: 50px auto;
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    /* Logo 区域 */
+    .logo-container {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .logo {
+      max-width: 150px;
+      height: auto;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 600;
+      color: #444;
+    }
+    p {
+      margin-bottom: 15px;
+      line-height: 1.6;
+      color: #555;
+    }
+
+    /* 表单控件 */
+    label {
+      display: block;
+      margin: 15px 0 5px;
+      font-weight: 600;
+      color: #333;
+    }
+    textarea, input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+      font-size: 14px;
+      transition: border-color 0.2s ease;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    textarea:focus, input[type="number"]:focus {
+      border-color: #3498db;
+    }
+
+    /* 按钮 */
+    button {
+      display: inline-block;
+      background-color: #3498db;
+      color: #fff;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 10px;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    button:hover {
+      background-color: #2c86c0;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+    }
+
+    /* 加载中提示 */
+    #loadingIndicator {
+      margin-top: 20px;
+      text-align: center;
+    }
+    .loader {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #3498db;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 10px auto 0;
+    }
+    @keyframes spin {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* 结果展示区 */
+    #result {
+      margin-top: 25px;
+      display: none; /* 默认隐藏 */
+    }
+    #promptText {
+      display: inline-block;
+      margin-top: 5px;
+      background: #f1f1f1;
+      padding: 6px 10px;
+      border-radius: 4px;
+      color: #555;
+      font-size: 13px;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    /* 多张图容器 */
+    #imagesContainer img {
+      max-width: 100%;
+      border: 1px solid #ccc;
+      margin-top: 10px;
+      border-radius: 6px;
+      display: block;
+    }
+
+    /* 链接按钮 */
+    .link-btn {
+      display: inline-block;
+      padding: 10px 20px;
+      background-color: #3498db;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .link-btn:hover {
+      background-color: #2c86c0;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+    }
+
+    .extra-links {
+      margin-top: 25px;
+    }
+    .extra-links p {
+      margin-bottom: 10px;
+    }
+    .extra-links a {
+      margin-right: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Logo区域: 替换 path/to/logo.png 为你的实际路径 -->
+  <div class="logo-container">
+    <img src="../static/logo.jpg" alt="My Logo" class="logo" />
+  </div>
+
+  <h1>室内设计自动生成</h1>
+  <p>在下面输入想要的室内设计描述，然后点击“生成”。系统将先用 Ollama 完善 prompt，再调用 Stable Diffusion 生成效果图。</p>
+
+  <!-- 输入描述 -->
+  <label for="userInput">室内设计需求：</label>
+  <textarea id="userInput" placeholder="例如：想要一个北欧风格的客厅，带大落地窗..."></textarea>
+
+  <!-- 生成数量选择 -->
+  <label for="quantity">生成图片数量：</label>
+  <input type="number" id="quantity" min="1" max="5" value="1"/>
+
+  <button id="generateBtn">生成</button>
+
+  <!-- 加载中提示，默认隐藏 -->
+  <div id="loadingIndicator" style="display: none;">
+    <p>正在生成，请稍候...</p>
+    <div class="loader"></div>
+  </div>
+
+  <!-- 结果展示区 -->
+  <div id="result">
+    <h2>生成结果</h2>
+    <p><strong>最终 Prompt:</strong> <span id="promptText"></span></p>
+    <div id="imagesContainer"></div>
+  </div>
+
+  <script>
+  document.getElementById("generateBtn").addEventListener("click", async () => {
+    const userInput = document.getElementById("userInput").value.trim();
+    const quantity = parseInt(document.getElementById("quantity").value, 10);
+
+    if (!userInput) {
+      alert("请先输入描述！");
+      return;
+    }
+    if (quantity < 1) {
+      alert("生成数量不能小于1！");
+      return;
+    }
+
+    // 隐藏上次结果
+    document.getElementById("result").style.display = "none";
+    document.getElementById("promptText").textContent = "";
+    const imagesContainer = document.getElementById("imagesContainer");
+    imagesContainer.innerHTML = "";
+
+    // 显示“加载中”
+    document.getElementById("loadingIndicator").style.display = "block";
+
+    try {
+      // 向后端 /generate 发送请求
+      const response = await fetch("/generate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          user_input: userInput,
+          quantity: quantity
+        })
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(errText);
+      }
+
+      const data = await response.json();
+      const finalPrompt = data.prompt;
+
+      // 如果后端只返回单张 => data.image_path
+      // 如果返回多张 => data.image_paths (数组)
+      const imagePaths = data.image_paths; // 假设是数组
+
+      // 显示 Prompt
+      document.getElementById("promptText").textContent = finalPrompt;
+
+      // 遍历生成的图片
+      if (Array.isArray(imagePaths)) {
+        imagePaths.forEach(path => {
+          const imgEl = document.createElement("img");
+          imgEl.src = path; // e.g. "/static/interior_123.png"
+          imagesContainer.appendChild(imgEl);
+        });
+      } else {
+        // 如果只返回单张
+        const imgEl = document.createElement("img");
+        imgEl.src = data.image_path || "";
+        imagesContainer.appendChild(imgEl);
+      }
+
+      document.getElementById("result").style.display = "block";
+
+    } catch(err) {
+      console.error(err);
+      alert("生成出错: " + err.message);
+    } finally {
+      // 隐藏“加载中”
+      document.getElementById("loadingIndicator").style.display = "none";
+    }
+  });
+  </script>
+
+  <!-- 其他链接 -->
+  <div class="extra-links">
+    <p>想要使用 ControlNet 来控制房间布局？</p>
+    <a href="/controlnet_page" class="link-btn">前往 ControlNet 布局</a>
+  </div>
+
+  <div class="extra-links">
+    <p>想要使用多次迭代 (img2img) 功能？</p>
+    <a href="/img2img_page" class="link-btn">前往 img2img 多次迭代</a>
+  </div>
+</div>
+
+</body>
+</html>

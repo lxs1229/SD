@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>upload_dataset.html</title>
+</head>
+<body>
+
+<h2>上传室内设计图像到数据集</h2>
+<form id="upload-form">
+    <label for="folder">风格文件夹名称：</label>
+    <input type="text" id="folder" name="folder" value="minimalist" required>
+    <div id="drop-area">
+        <p>拖拽图片到此处，或点击选择</p>
+        <input type="file" id="fileElem" multiple accept="image/*" style="display:none;">
+        <button type="button" onclick="document.getElementById('fileElem').click()">选择文件</button>
+        <div id="gallery"></div>
+    </div>
+    <button type="submit">上传</button>
+</form>
+<style>
+    #drop-area {
+        border: 2px dashed #ccc;
+        padding: 20px;
+        text-align: center;
+        margin-top: 20px;
+    }
+    #gallery img {
+        width: 120px;
+        margin: 10px;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+    }
+</style>
+<script>
+    const dropArea = document.getElementById("drop-area");
+    const gallery = document.getElementById("gallery");
+    const fileElem = document.getElementById("fileElem");
+    let files = [];
+
+    dropArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropArea.classList.add("highlight");
+    });
+
+    dropArea.addEventListener("dragleave", () => {
+        dropArea.classList.remove("highlight");
+    });
+
+    dropArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        files = [...e.dataTransfer.files];
+        previewFiles();
+    });
+
+    fileElem.addEventListener("change", () => {
+        files = [...fileElem.files];
+        previewFiles();
+    });
+
+    function previewFiles() {
+        gallery.innerHTML = "";
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onloadend = () => {
+                const img = document.createElement("img");
+                img.src = reader.result;
+                gallery.appendChild(img);
+            };
+        });
+    }
+
+    document.getElementById("upload-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const formData = new FormData();
+        const folder = document.getElementById("folder").value;
+        formData.append("folder", folder);
+        files.forEach(file => formData.append("file", file));
+
+        fetch("/upload_dataset", {
+            method: "POST",
+            body: formData
+        }).then(res => res.json()).then(data => {
+            alert("上传成功：" + data.saved_files.join(", "));
+            // 新增调用训练接口
+            fetch("/train_lora", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    folder: document.getElementById("folder").value,
+                    steps: 1000  // 可根据需要修改
+                })
+            }).then(res => res.json()).then(trainData => {
+                alert("训练已启动：" + trainData.message);
+            }).catch(err => {
+                alert("训练启动失败：" + err);
+            });
+        }).catch(err => {
+            alert("上传失败：" + err);
+        });
+    });
+</script>
+</body>
+</html>

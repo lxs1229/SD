@@ -1,0 +1,131 @@
+<!-- templates/login.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>用户登录</title>
+  <style>
+    /* 全局重置与基础设置 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background: #f9f9f9;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 外层容器：为了居中logo + 登录卡片 */
+    .outer-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh; /* 占满可视区域高度 */
+      padding-top: 40px; /* 给顶部一些空间 */
+    }
+
+    /* Logo容器 */
+    .logo-container {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .logo {
+      max-width: 150px;
+      height: auto;
+    }
+
+    /* 登录卡片 */
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .login-card h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 5px;
+      font-weight: 600;
+    }
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    /* 登录按钮 */
+    .login-btn {
+      display: inline-block;
+      width: 100%;
+      background-color: #3498db;
+      color: #fff;
+      padding: 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 20px;
+      transition: background-color 0.3s ease;
+    }
+    .login-btn:hover {
+      background-color: #2980b9;
+    }
+
+    /* 提示文本 */
+    .error-message {
+      color: red;
+      margin-top: 10px;
+    }
+
+  </style>
+</head>
+<body>
+<div class="outer-container">
+  <!-- Logo区域: 替换 path/to/logo.png 为你的实际路径 -->
+  <div class="logo-container">
+    <img src="../static/logo.jpg" alt="My Logo" class="logo" />
+  </div>
+
+  <!-- 登录卡片 -->
+  <div class="login-card">
+    <h2>用户登录</h2>
+    <!--
+      method="POST" action="/login"
+      如果你使用 /login 作为后端路由，则保留这样
+      若你有其他路由名称，请修改 action
+    -->
+    <form method="POST" action="/login">
+      <label for="username">用户名</label>
+      <input type="text" name="username" id="username" required>
+
+      <label for="password">密码</label>
+      <input type="password" name="password" id="password" required>
+
+      <!-- 登录按钮 -->
+      <button type="submit" class="login-btn">登录</button>
+
+      <!-- 若想显示错误提示，可在后端模板传入变量在此处渲染 -->
+      <!-- <div class="error-message">{{ error_message }}</div> -->
+    </form>
+  </div>
+</div>
+</body>
+</html>
